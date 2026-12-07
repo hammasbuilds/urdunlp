@@ -31,7 +31,9 @@ SENTENCE_END = "۔؟!?."
 # is invisible, which is why spaces get dropped after them.
 NON_JOINING = set("ادڈذرڑزژوے")
 
-_SENTENCE_SPLIT = re.compile(rf"(?<=[{re.escape(SENTENCE_END)}])\s+")
+# Urdu-specific terminators can also mark a boundary with no intervening space.
+# Require a following word character so repeated punctuation stays together.
+_SENTENCE_SPLIT = re.compile(rf"(?<=[{re.escape(SENTENCE_END)}])\s+|(?<=[۔؟])(?=\w)")
 
 # Urdu punctuation lives *inside* the Arabic block, interleaved with the letters, so
 # a range like ؀-ۿ silently swallows it. The letter ranges below skip each
@@ -114,7 +116,11 @@ COMMON_MERGES = {
 
 
 def sentences(text: str) -> list[str]:
-    """Split into sentences on Urdu and Latin terminators."""
+    """Split after Urdu and Latin terminators.
+
+    The Urdu full stop and question mark can also start a boundary when the
+    next sentence begins immediately with a word character.
+    """
     _require_str(text, "sentences")
     text = normalize(text)
     if not text:

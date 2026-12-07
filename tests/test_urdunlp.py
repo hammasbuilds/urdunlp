@@ -128,6 +128,21 @@ class TestTokenize:
     def test_splits_on_urdu_full_stop(self):
         assert len(sentences("میرا نام علی ہے۔ آپ کیسے ہیں؟")) == 2
 
+    def test_splits_on_urdu_terminators_without_spaces(self):
+        assert sentences("سلام۔آپ کیسے ہیں؟میں ٹھیک ہوں۔") == [
+            "سلام۔",
+            "آپ کیسے ہیں؟",
+            "میں ٹھیک ہوں۔",
+        ]
+
+    def test_sentence_split_keeps_punctuation_runs_and_decimal_points(self):
+        assert sentences("وقت 3.5 گھنٹے ہے۔ واقعی؟؟جی ہاں۔ Next sentence.") == [
+            "وقت 3.5 گھنٹے ہے۔",
+            "واقعی؟؟",
+            "جی ہاں۔",
+            "Next sentence.",
+        ]
+
     def test_urdu_punctuation_is_separated_when_asked(self):
         """Urdu punctuation sits inside the Arabic block, so a naive letter range
         swallows it."""
